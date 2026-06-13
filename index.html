@@ -1,0 +1,154 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NutriAI Premium</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#0a0a0a;color:#fff}
+body:before{content:"";position:fixed;inset:0;background:radial-gradient(circle at top,#22c55e20,transparent 40%);z-index:-1}
+.hero,.result{padding:40px 20px}
+.hero{min-height:100vh;display:flex;justify-content:center;align-items:center;text-align:center}
+.box,.form-container,.result-box{max-width:900px;margin:auto;background:#121212;border:1px solid rgba(255,255,255,.06);border-radius:28px;padding:35px}
+.badge{display:inline-block;padding:10px 20px;border-radius:999px;background:#22c55e20;border:1px solid #22c55e;color:#22c55e;margin-bottom:20px}
+h1{font-size:3rem;margin-bottom:12px}.green{color:#22c55e}
+p{color:#ccc;line-height:1.7}
+.btn{background:#22c55e;border:none;color:#fff;padding:16px 26px;border-radius:14px;font-weight:700;cursor:pointer;margin-top:18px}
+.form-section,.result{display:none}
+.progress{height:10px;background:#1f1f1f;border-radius:999px;overflow:hidden;margin-bottom:20px}
+.progress-bar{height:100%;background:#22c55e;width:33%;transition:.3s}
+.step{display:none}.step.active{display:block}
+input,select{width:100%;padding:14px;background:#1a1a1a;border:none;border-radius:12px;color:#fff;margin:8px 0 18px}
+.buttons{display:flex;justify-content:space-between;gap:12px}
+.card{background:#1a1a1a;padding:20px;border-radius:18px;margin-top:18px}
+.card h3{color:#22c55e;margin-bottom:8px}
+@media(max-width:768px){h1{font-size:2rem}}
+</style>
+</head>
+<body>
+
+<section class="hero" id="hero">
+<div class="box">
+<div class="badge">🔥 NUTRIAI PREMIUM</div>
+<h1>Dieta pelo seu <span class="green">estilo de vida</span></h1>
+<p>Treino, dieta, água, sono, cardio e suplementação personalizados.</p>
+<button class="btn" onclick="startForm()">CRIAR MINHA DIETA</button>
+</div>
+</section>
+
+<section class="form-section" id="formSection">
+<div class="form-container">
+<div class="progress"><div class="progress-bar" id="bar"></div></div>
+
+<div class="step active">
+<h2>Dados básicos</h2>
+<label>Nome</label><input id="name">
+<label>Sexo</label>
+<select id="gender"><option>Masculino</option><option>Feminino</option></select>
+<label>Idade</label><input type="number" id="age">
+<label>Peso (kg)</label><input type="number" id="weight">
+<label>Altura (cm)</label><input type="number" id="height">
+<div class="buttons"><div></div><button class="btn" onclick="nextStep()">Próximo</button></div>
+</div>
+
+<div class="step">
+<h2>Treino</h2>
+<label>Objetivo</label>
+<select id="goal">
+<option>Hipertrofia</option>
+<option>Emagrecimento</option>
+<option>Recomposição Corporal</option>
+<option>Saúde</option>
+</select>
+<label>Nível</label>
+<select id="level"><option>Iniciante</option><option>Intermediário</option><option>Avançado</option></select>
+<label>Dias de treino</label>
+<select id="training"><option>1-2 dias</option><option>3-4 dias</option><option>5-6 dias</option><option>Todos os dias</option></select>
+<label>Horário do treino</label>
+<select id="trainingTime"><option>Manhã</option><option>Tarde</option><option>Noite</option></select>
+<div class="buttons"><button class="btn" onclick="prevStep()">Voltar</button><button class="btn" onclick="nextStep()">Próximo</button></div>
+</div>
+
+<div class="step">
+<h2>Hábitos</h2>
+<label>Horas de sono</label>
+<select id="sleep"><option>4-5h</option><option>6-7h</option><option>8h+</option></select>
+<label>Refeições por dia</label>
+<select id="meals"><option>3 refeições</option><option>4 refeições</option><option>5 refeições</option><option>6 refeições</option></select>
+<label>Restrição alimentar</label>
+<select id="restriction"><option>Nenhuma</option><option>Lactose</option><option>Glúten</option><option>Vegetariano</option></select>
+<div class="buttons"><button class="btn" onclick="prevStep()">Voltar</button><button class="btn" onclick="generatePlan()">GERAR PLANO</button></div>
+</div>
+</div>
+</section>
+
+<section class="result" id="result">
+<div class="result-box">
+<h2 id="title"></h2>
+<p id="persona" style="color:#22c55e"></p>
+<div class="card" id="macros"></div>
+<div class="card" id="diet"></div>
+<div class="card" id="workout"></div>
+<div class="card" id="water"></div>
+<div class="card" id="sleepPlan"></div>
+<div class="card" id="cardio"></div>
+<div class="card" id="supps"></div>
+</div>
+</section>
+
+<script>
+let current=0;
+const steps=document.querySelectorAll('.step');
+function startForm(){hero.style.display='none';formSection.style.display='block'}
+function update(){steps.forEach((s,i)=>s.classList.toggle('active',i===current));bar.style.width=((current+1)/steps.length*100)+'%'}
+function nextStep(){if(current<steps.length-1){current++;update()}}
+function prevStep(){if(current>0){current--;update()}}
+
+function generatePlan(){
+const name=nameEl('name'), weight=+nameEl('weight')||70, goal=nameEl('goal'),
+training=nameEl('training'), trainingTime=nameEl('trainingTime'),
+level=nameEl('level'), restriction=nameEl('restriction');
+
+let calories=weight*30;
+if(goal==='Hipertrofia') calories=weight*38;
+if(goal==='Emagrecimento') calories=weight*24;
+
+const protein=Math.round(weight*2.2);
+const carbs=Math.round(weight*3.5);
+const fats=Math.round(weight*0.9);
+const waterL=(weight*(training.includes('5')||training.includes('Todos')?0.05:0.04)).toFixed(1);
+
+let workout='Full body 3x semana';
+if(goal==='Hipertrofia'){
+workout='Treino A: Peito/Tríceps<br>Supino 4x8 • Crucifixo 3x12<br><br>Treino B: Costas/Bíceps<br>Puxada 4x10 • Rosca 4x12<br><br>Treino C: Pernas<br>Agachamento 4x8 • Leg Press 4x12';
+}
+let cardio='3x/semana • 20 min';
+if(goal==='Emagrecimento') cardio='5x/semana • 30 min';
+let breakfast='3 ovos + pão integral + banana';
+let lunch='150g frango + arroz + feijão + legumes';
+let dinner='150g proteína + batata + salada';
+if(restriction==='Vegetariano'){lunch='Tofu + arroz + legumes'; dinner='Grão-de-bico + legumes';}
+
+formSection.style.display='none';
+result.style.display='block';
+title.innerText=`${name||'Usuário'}, seu plano está pronto`;
+persona.innerText=`${goal} • ${training} • treino ${trainingTime} • nível ${level}`;
+macros.innerHTML=`<h3>Macros</h3>${Math.round(calories)} kcal<br>Proteína: ${protein}g<br>Carboidratos: ${carbs}g<br>Gorduras: ${fats}g`;
+diet.innerHTML=`<h3>Dieta</h3><b>Café:</b><br>${breakfast}<br><br><b>Almoço:</b><br>${lunch}<br><br><b>Jantar:</b><br>${dinner}`;
+workoutCard=document.getElementById('workout');
+workoutCard.innerHTML=`<h3>Treino</h3>${workout}`;
+water.innerHTML=`<h3>Plano de água</h3>${waterL}L por dia`;
+sleepPlan.innerHTML=`<h3>Sono ideal</h3>${goal==='Hipertrofia'?'8–9h':'7h30–8h'}`;
+cardio.innerHTML=`<h3>Cardio</h3>${cardio}`;
+supps.innerHTML=`<h3>Suplementação opcional</h3>Creatina 3–5g/dia<br>Whey apenas se faltar proteína${trainingTime==='Manhã'?'<br>Cafeína pré-treino opcional':''}`;
+}
+function nameEl(id){return document.getElementById(id).value}
+</script>
+</body></html>
+
+
+
+
+
